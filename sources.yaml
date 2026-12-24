@@ -1,0 +1,177 @@
+# منابع خبر «داروسازها»
+# type: rss  = فید RSS/Atom
+# type: tg   = کانال عمومی تلگرام (نسخه‌ی وب t.me/s/<name>)
+# weight: وزن اعتبار منبع در امتیازدهی (۱ تا ۳)
+# pillar: ستون محتوا (drug / med / ai / iran)
+
+sources:
+  # --- نهادهای رسمی ---
+  - name: FDA Press Releases
+    type: rss
+    url: https://www.fda.gov/about-fda/contact-fda/stay-informed/rss-feeds/press-releases/rss.xml
+    weight: 3
+    pillar: drug
+  - name: FDA Drug Safety (MedWatch)
+    type: rss
+    url: https://www.fda.gov/about-fda/contact-fda/stay-informed/rss-feeds/medwatch/rss.xml
+    weight: 3
+    pillar: drug
+  - name: EMA News
+    type: rss
+    url: https://www.ema.europa.eu/en/news.xml
+    weight: 3
+    pillar: drug
+  - name: WHO News
+    type: rss
+    url: https://www.who.int/rss-feeds/news-english.xml
+    weight: 3
+    pillar: med
+
+  # --- خبر علمی ---
+  - name: Medical Xpress
+    type: rss
+    url: https://medicalxpress.com/rss-feed/
+    weight: 2
+    pillar: med
+  - name: STAT News
+    type: rss
+    url: https://www.statnews.com/feed/
+    weight: 2
+    pillar: drug
+
+  # --- ایران (از طریق جستجوی Google News، چون همه‌ی خبرگزاری‌ها RSS پایدار ندارند) ---
+  - name: سازمان غذا و دارو (Google News)
+    type: rss
+    url: https://news.google.com/rss/search?q=%22%D8%B3%D8%A7%D8%B2%D9%85%D8%A7%D9%86+%D8%BA%D8%B0%D8%A7+%D9%88+%D8%AF%D8%A7%D8%B1%D9%88%22&hl=fa&gl=IR&ceid=IR:fa
+    weight: 2
+    pillar: iran
+  - name: داروخانه (Google News)
+    type: rss
+    url: https://news.google.com/rss/search?q=%D8%AF%D8%A7%D8%B1%D9%88%D8%AE%D8%A7%D9%86%D9%87&hl=fa&gl=IR&ceid=IR:fa
+    weight: 2
+    pillar: iran
+  - name: کمبود دارو (Google News)
+    type: rss
+    url: https://news.google.com/rss/search?q=%DA%A9%D9%85%D8%A8%D9%88%D8%AF+%D8%AF%D8%A7%D8%B1%D9%88&hl=fa&gl=IR&ceid=IR:fa
+    weight: 2
+    pillar: iran
+
+  # --- منابع سایت ویرا (علم عمومی؛ برای پیدا کردن موضوع، بعد رفتن به ژورنال اصلی) ---
+  - name: ScienceAlert
+    type: rss
+    url: https://www.sciencealert.com/feed
+    weight: 1
+    pillar: med
+  - name: New Atlas Medical
+    type: rss
+    url: https://newatlas.com/medical/index.rss
+    weight: 1
+    pillar: med
+
+  - name: New Atlas (all, health only)
+    type: rss
+    url: https://newatlas.com/index.rss
+    weight: 1
+    pillar: med
+    must: [drug, health, medical, disease, cancer, diabetes, brain, heart, vaccine, therapy, FDA, Ozempic]
+  - name: PsyPost
+    type: rss
+    url: https://www.psypost.org/feed/
+    weight: 1
+    pillar: med
+  - name: CDC Newsroom
+    type: rss
+    url: https://tools.cdc.gov/api/v2/resources/media/132608.rss
+    weight: 3
+    pillar: drug
+  - name: Engadget (AI + health only)
+    type: rss
+    url: https://www.engadget.com/rss.xml
+    weight: 1
+    pillar: ai
+    must: [health, medical, drug, doctor, hospital, AI model, OpenAI, Gemini, Claude]
+
+  # --- رسانه‌های تخصصی و خبرگزاری‌های ایران (از داخل ایران در دسترس) ---
+  - name: دوشنبه‌های دارویی
+    type: rss
+    url: https://doshanbehayedarouei.ir/feed/
+    weight: 3
+    pillar: iran
+  - name: سلامت‌نیوز
+    type: rss
+    url: https://www.salamatnews.com/rss
+    weight: 2
+    pillar: iran
+    must: [دارو, داروخانه, داروساز, سازمان غذا, بیمه سلامت, واکسن, بیمارستان]
+  - name: ایسنا
+    type: rss
+    url: https://www.isna.ir/rss
+    weight: 2
+    pillar: iran
+    must: [دارو, داروخانه, داروساز, سازمان غذا, بیمه سلامت, واکسن, بیمارستان]
+  - name: ایرنا
+    type: rss
+    url: https://www.irna.ir/rss
+    weight: 2
+    pillar: iran
+    must: [دارو, داروخانه, داروساز, سازمان غذا, بیمه سلامت, واکسن, بیمارستان]
+  - name: مهر
+    type: rss
+    url: https://www.mehrnews.com/rss
+    weight: 2
+    pillar: iran
+    must: [دارو, داروخانه, داروساز, سازمان غذا, بیمه سلامت, واکسن, بیمارستان]
+  - name: ایلنا
+    type: rss
+    url: https://www.ilna.ir/rss
+    weight: 2
+    pillar: iran
+    must: [دارو, داروخانه, داروساز, سازمان غذا, بیمه سلامت, واکسن, بیمارستان]
+  - name: باشگاه خبرنگاران جوان
+    type: rss
+    url: https://www.yjc.ir/fa/rss/allnews
+    weight: 2
+    pillar: iran
+    must: [دارو, داروخانه, داروساز, سازمان غذا, بیمه سلامت, واکسن, بیمارستان]
+
+  # --- کانال‌های عمومی تلگرام (فقط برای رصد موضوع، نه کپی متن) ---
+  - name: ویرا
+    type: tg
+    url: virauniversitycom
+    weight: 1
+    pillar: med
+
+keywords:
+  boost:   # کلمه‌هایی که امتیاز را بالا می‌برند
+    - approve
+    - approves
+    - approved
+    - recalls
+    - approval
+    - recall
+    - shortage
+    - warning
+    - guideline
+    - phase 3
+    - pharmacist
+    - pharmacy
+    - interaction
+    - AI
+    - artificial intelligence
+    - تأیید
+    - تایید
+    - کمبود
+    - فراخوان
+    - هشدار
+    - داروخانه
+    - داروساز
+    - قیمت
+    - بیمه
+    - پخش
+    - تهران
+  drop:    # خبرهای حاوی این کلمه‌ها حذف می‌شوند
+    - webinar
+    - sponsored
+    - stock price
+    - رپرتاژ
+    - آگهی
