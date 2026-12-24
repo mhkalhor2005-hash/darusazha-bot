@@ -1,0 +1,47 @@
+name: darusazha-weekly-posts
+
+# هر فایل تازه‌ای که در weekly/ اضافه شود، پست‌هایش با بات فرستاده می‌شود.
+# ویرایش فایل قبلی دوباره ارسال نمی‌کند؛ برای ارسال دوباره، دستی اجرا کنید.
+on:
+  push:
+    branches: [main]
+    paths: ["weekly/*.md"]
+  workflow_dispatch:
+    inputs:
+      file:
+        description: "weekly/2026-12-26.md"
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  send:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.txt
+      - name: send posts
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          ADMIN_CHAT_ID: ${{ secrets.ADMIN_CHAT_ID }}
+          FILE: ${{ inputs.file }}
+          BEFORE: ${{ github.event.before }}
+        run: |
+          if [ -n "$FILE" ]; then
+            files="$FILE"
+          else
+            files=$(git diff --name-only --diff-filter=A "$BEFORE" "$GITHUB_SHA" -- 'weekly/*.md')
+          fi
+          [ -z "$files" ] && { echo "no new file"; exit 0; }
+          status=0
+          while IFS= read -r f; do
+            echo "sending $f"
+            python send_posts.py "$f" || status=1
+          done <<< "$files"
+          exit $status

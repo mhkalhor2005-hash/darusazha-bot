@@ -93,6 +93,8 @@ def main() -> None:
             print("خطا:", r.status_code, r.text[:200])
         time.sleep(1.2)
     print(f"{sent} از {len(posts)} پست فرستاده شد.")
+    if sent < len(posts):
+        sys.exit(1)
 
 
 if __name__ == "__main__":
