@@ -14,6 +14,7 @@
 متغیرهای محیطی:
   TELEGRAM_BOT_TOKEN   توکن بات از @BotFather
   ADMIN_CHAT_ID        آیدی عددی گروه/کانال خصوصی ادمین‌ها
+  EXTRA_CHAT_IDS       (اختیاری) آیدی گیرنده‌های دیگر، با ویرگول از هم جدا
   ANTHROPIC_API_KEY    (اختیاری) برای پیش‌نویس خودکار
   MAX_AGE_DAYS         پیش‌فرض ۷
   TOP_N                پیش‌فرض ۱۰
@@ -37,6 +38,8 @@ from urllib.parse import urlencode
 import feedparser
 import requests
 import yaml
+
+from recipients import recipients
 
 HERE = Path(__file__).resolve().parent
 
@@ -262,16 +265,17 @@ def send(text: str) -> None:
     if DRY_RUN:
         print(text, "\n" + "-" * 40)
         return
-    token, chat = os.environ["TELEGRAM_BOT_TOKEN"], os.environ["ADMIN_CHAT_ID"]
-    for chunk in [text[i:i + 3900] for i in range(0, len(text), 3900)]:
-        r = requests.post(
-            f"https://api.telegram.org/bot{token}/sendMessage",
-            json={"chat_id": chat, "text": chunk, "parse_mode": "HTML", "disable_web_page_preview": True},
-            timeout=25,
-        )
-        if not r.ok:
-            print(f"[telegram] {r.status_code} {r.text}", file=sys.stderr)
-        time.sleep(1)
+    token = os.environ["TELEGRAM_BOT_TOKEN"]
+    for n, chat in enumerate(recipients(os.environ["ADMIN_CHAT_ID"]), 1):
+        for chunk in [text[i:i + 3900] for i in range(0, len(text), 3900)]:
+            r = requests.post(
+                f"https://api.telegram.org/bot{token}/sendMessage",
+                json={"chat_id": chat, "text": chunk, "parse_mode": "HTML", "disable_web_page_preview": True},
+                timeout=25,
+            )
+            # لاگ گیت‌هاب عمومی است: فقط شماره‌ی گیرنده، نه آیدی
+            print(f"[telegram] recipient {n}: {'ok' if r.ok else f'{r.status_code} {r.text}'}", file=sys.stderr)
+            time.sleep(1)
 
 
 def fmt_digest(items: list[Item]) -> str:

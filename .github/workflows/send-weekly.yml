@@ -30,6 +30,7 @@ jobs:
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           ADMIN_CHAT_ID: ${{ secrets.ADMIN_CHAT_ID }}
+          EXTRA_CHAT_IDS: ${{ secrets.EXTRA_CHAT_IDS }}
           FILE: ${{ inputs.file }}
           BEFORE: ${{ github.event.before }}
         run: |

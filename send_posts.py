@@ -20,6 +20,8 @@ from pathlib import Path
 
 import requests
 
+from recipients import recipients
+
 HERE = Path(__file__).resolve().parent
 ENV = HERE / ".env"
 
@@ -82,18 +84,22 @@ def main() -> None:
         print(f"ADMIN_CHAT_ID ذخیره شد.")
     posts = [p.strip() for p in re.split(r"(?m)^---\s*$", Path(sys.argv[1]).read_text(encoding="utf-8"))]
     posts = [p for p in posts if p]
-    sent = 0
-    for p in posts:
-        r = requests.post(f"https://api.telegram.org/bot{token}/sendMessage",
-                          json={"chat_id": chat, "text": md_to_html(p), "parse_mode": "HTML",
-                                "disable_web_page_preview": True}, timeout=30)
-        if r.ok:
-            sent += 1
-        else:
-            print("خطا:", r.status_code, r.text[:200])
-        time.sleep(1.2)
-    print(f"{sent} از {len(posts)} پست فرستاده شد.")
-    if sent < len(posts):
+    failed = False
+    for n, target in enumerate(recipients(chat, env.get("EXTRA_CHAT_IDS")), 1):
+        sent = 0
+        for p in posts:
+            r = requests.post(f"https://api.telegram.org/bot{token}/sendMessage",
+                              json={"chat_id": target, "text": md_to_html(p), "parse_mode": "HTML",
+                                    "disable_web_page_preview": True}, timeout=30)
+            if r.ok:
+                sent += 1
+            else:
+                print("خطا:", r.status_code, r.text[:200])
+            time.sleep(1.2)
+        # لاگ گیت‌هاب عمومی است: فقط شماره‌ی گیرنده، نه آیدی
+        print(f"گیرنده {n}: {sent} از {len(posts)} پست فرستاده شد.")
+        failed = failed or sent < len(posts)
+    if failed:
         sys.exit(1)
 
 
