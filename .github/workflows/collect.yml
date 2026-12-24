@@ -1,0 +1,30 @@
+name: darusazha-news
+
+on:
+  schedule:
+    # 17:30 and 20:00 Tehran time (14:00 and 16:30 UTC)
+    - cron: "0 14 * * *"
+    - cron: "30 16 * * *"
+  workflow_dispatch: {}
+
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: restore seen-list
+        uses: actions/cache@v4
+        with:
+          path: seen.sqlite3
+          key: seen-${{ github.run_id }}
+          restore-keys: seen-
+      - run: pip install -r requirements.txt
+      - run: python collector.py
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          ADMIN_CHAT_ID: ${{ secrets.ADMIN_CHAT_ID }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          DB_PATH: seen.sqlite3
