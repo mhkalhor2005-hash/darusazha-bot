@@ -32,6 +32,7 @@ import time
 from dataclasses import dataclass, field
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
+from urllib.parse import urlencode
 
 import feedparser
 import requests
@@ -57,6 +58,8 @@ _load_env_file()
 DB_PATH = Path(os.environ.get("DB_PATH", HERE / "seen.sqlite3"))
 MAX_AGE_DAYS = int(os.environ.get("MAX_AGE_DAYS", "7"))
 TOP_N = int(os.environ.get("TOP_N", "10"))
+MAX_PER_SOURCE = 2            # از هر منبع حداکثر دو خبر در هر فهرست
+GROUP_MAX = {"journal": 2}    # ژورنال‌ها سهم محدود دارند تا فهرست خشک نشود
 DRY_RUN = os.environ.get("DRY_RUN") == "1"
 UA = {"User-Agent": "Mozilla/5.0 (darusazha-news-bot)"}
 PILLAR_FA = {"drug": "دارو", "med": "پزشکی", "ai": "هوش مصنوعی", "iran": "ایران"}
@@ -74,6 +77,7 @@ class Item:
     summary: str = ""
     score: float = 0.0
     hits: list[str] = field(default_factory=list)
+    group: str = ""  # مثلاً journal؛ برای سهم محدود
 
     @property
     def key(self) -> str:
@@ -92,9 +96,17 @@ def _to_dt(struct) -> datetime | None:
         return None
 
 
+GNEWS = "https://news.google.com/rss/search"
+
+
 def read_rss(src: dict) -> list[Item]:
+    """type: rss از url می‌خواند؛ type: gnews همان سایت را از Google News می‌گیرد (برای سایت‌هایی که فید ندارند)."""
+    gnews = src["type"] == "gnews"
+    url = src.get("url")
+    if gnews:
+        url = f"{GNEWS}?{urlencode({'q': src['query'] + f' when:{MAX_AGE_DAYS}d', 'hl': 'en-US', 'gl': 'US', 'ceid': 'US:en'})}"
     try:
-        resp = requests.get(src["url"], headers=UA, timeout=25)
+        resp = requests.get(url, headers=UA, timeout=25)
         resp.raise_for_status()
     except Exception as e:
         print(f"[skip] {src['name']}: {e}", file=sys.stderr)
@@ -103,6 +115,8 @@ def read_rss(src: dict) -> list[Item]:
     out = []
     for e in feed.entries:
         title = html.unescape(re.sub(r"<[^>]+>", "", e.get("title", ""))).strip()
+        if gnews:  # گوگل اسم سایت را ته تیتر می‌چسباند
+            title = title.rsplit(" - ", 1)[0].strip()
         if not title:
             continue
         out.append(Item(
@@ -112,7 +126,8 @@ def read_rss(src: dict) -> list[Item]:
             pillar=src.get("pillar", "med"),
             weight=int(src.get("weight", 1)),
             published=_to_dt(e.get("published_parsed") or e.get("updated_parsed")),
-            summary=html.unescape(re.sub(r"<[^>]+>", " ", e.get("summary", "")))[:400].strip(),
+            summary=html.unescape(re.sub(r"<[^>]+>", " ", e.get("summary", "")))[:400].strip() if not gnews else "",
+            group=src.get("group", ""),
         ))
     return out
 
@@ -154,6 +169,15 @@ def _has(word: str, text: str) -> bool:
     if re.fullmatch(r"[a-z0-9 ]+", w):  # کلمه‌ی لاتین: فقط کلمه‌ی کامل
         return re.search(rf"\b{re.escape(w)}\b", text) is not None
     return w in text
+
+
+def matches_must(item: Item, must: list[str]) -> bool:
+    """فیلتر منابع عمومی: کلمه‌ی لاتین از اول کلمه (drug شامل drugs)، فارسی هر جای متن."""
+    text = f"{item.title} {item.summary}".lower()
+    return any(
+        re.search(rf"\b{re.escape(m.lower())}", text) if m.isascii() else m in text
+        for m in must
+    )
 
 
 def score(item: Item, boost: list[str], now: datetime) -> float:
@@ -279,7 +303,8 @@ def main() -> None:
         got = reader(src)
         must = src.get("must")  # برای خبرگزاری‌های عمومی: فقط خبرهای مرتبط
         if must:
-            got = [i for i in got if any(m in f"{i.title} {i.summary}" for m in must)]
+            got = [i for i in got if matches_must(i, must)]
+        print(f"[ok] {src['name']}: {len(got)}", file=sys.stderr)
         items += got
 
     con = db()
@@ -298,15 +323,27 @@ def main() -> None:
     fresh.sort(key=lambda x: x.score, reverse=True)
     # سهم هر ستون، تا یک منبع یا یک ستون همه‌ی فهرست را نگیرد
     quota = {"iran": 4, "drug": 3, "med": 2, "ai": 1}
-    top, used = [], {}
+    top, used, by_source, by_group = [], {}, {}, {}
+
+    def fits(i: Item) -> bool:
+        return (by_source.get(i.source, 0) < MAX_PER_SOURCE
+                and (not i.group or by_group.get(i.group, 0) < GROUP_MAX.get(i.group, TOP_N)))
+
+    def take(i: Item) -> None:
+        top.append(i)
+        used[i.pillar] = used.get(i.pillar, 0) + 1
+        by_source[i.source] = by_source.get(i.source, 0) + 1
+        if i.group:
+            by_group[i.group] = by_group.get(i.group, 0) + 1
+
     for i in fresh:
-        if used.get(i.pillar, 0) < quota.get(i.pillar, 1):
-            top.append(i); used[i.pillar] = used.get(i.pillar, 0) + 1
+        if used.get(i.pillar, 0) < quota.get(i.pillar, 1) and fits(i):
+            take(i)
     for i in fresh:  # اگر ستونی کم آورد، با بقیه پر می‌شود
         if len(top) >= TOP_N:
             break
-        if i not in top:
-            top.append(i)
+        if i not in top and fits(i):
+            take(i)
     top = sorted(top[:TOP_N], key=lambda x: x.score, reverse=True)
     print(f"{len(items)} read, {len(fresh)} new, sending {len(top)}", file=sys.stderr)
     if not top:

@@ -1,5 +1,7 @@
 # منابع خبر «داروسازها»
 # type: rss  = فید RSS/Atom
+# type: gnews = جستجوی Google News با query (برای سایت‌های بدون فید)
+# group: journal = ژورنال؛ سهمش در هر فهرست محدود است
 # type: tg   = کانال عمومی تلگرام (نسخه‌ی وب t.me/s/<name>)
 # weight: وزن اعتبار منبع در امتیازدهی (۱ تا ۳)
 # pillar: ستون محتوا (drug / med / ai / iran)
@@ -134,6 +136,233 @@ sources:
     pillar: iran
     must: [دارو, داروخانه, داروساز, سازمان غذا, بیمه سلامت, واکسن, بیمارستان]
 
+  # --- فهرست منابع کانال (سایت‌هایی که فید ندارند یا جواب نمی‌دهند، از Google News) ---
+  - name: "Interesting Engineering"
+    type: rss
+    url: "https://interestingengineering.com/feed"
+    weight: 1
+    pillar: med
+    must: [drug, medic, health, disease, cancer, diabetes, obesity, brain, heart, vaccin, therap, FDA, GLP-1, Alzheimer, antibiotic, virus, immun, clinical, patient]
+  - name: "Medical News Today"
+    type: gnews
+    query: "site:medicalnewstoday.com"
+    weight: 1
+    pillar: med
+  - name: "Space.com"
+    type: rss
+    url: "https://www.space.com/feeds/all"
+    weight: 1
+    pillar: med
+    must: [drug, medic, disease, cancer, vaccin, therap, brain, immun]
+  - name: "The Conversation"
+    type: rss
+    url: "https://theconversation.com/us/health/articles.atom"
+    weight: 1
+    pillar: med
+  - name: "Harvard Health"
+    type: gnews
+    query: "site:health.harvard.edu"
+    weight: 2
+    pillar: med
+  - name: "NCCIH"
+    type: gnews
+    query: "site:nccih.nih.gov"
+    weight: 2
+    pillar: med
+  - name: "Cleveland Clinic"
+    type: gnews
+    query: "site:newsroom.clevelandclinic.org OR site:health.clevelandclinic.org"
+    weight: 1
+    pillar: med
+  - name: "Live Science"
+    type: rss
+    url: "https://www.livescience.com/feeds/all"
+    weight: 1
+    pillar: med
+    must: [drug, medic, health, disease, cancer, diabetes, obesity, brain, heart, vaccin, therap, FDA, GLP-1, Alzheimer, antibiotic, virus, immun, clinical, patient]
+  - name: "SciTechDaily"
+    type: rss
+    url: "https://scitechdaily.com/feed/"
+    weight: 1
+    pillar: med
+    must: [drug, medic, health, disease, cancer, diabetes, obesity, brain, heart, vaccin, therap, FDA, GLP-1, Alzheimer, antibiotic, virus, immun, clinical, patient]
+  - name: "Tom's Guide"
+    type: rss
+    url: "https://www.tomsguide.com/feeds/all"
+    weight: 1
+    pillar: ai
+    must: [health, medic, drug, doctor, hospital, patient, cancer, FDA]
+  - name: "Reuters Health"
+    type: gnews
+    query: "site:reuters.com/business/healthcare-pharmaceuticals"
+    weight: 3
+    pillar: drug
+  - name: "ScienceDaily"
+    type: rss
+    url: "https://www.sciencedaily.com/rss/health_medicine.xml"
+    weight: 2
+    pillar: med
+  - name: "The Verge"
+    type: rss
+    url: "https://www.theverge.com/rss/index.xml"
+    weight: 1
+    pillar: ai
+    must: [health, medic, drug, doctor, hospital, patient, cancer, FDA]
+  - name: "The Guardian"
+    type: gnews
+    query: "site:theguardian.com (drug OR medicine OR cancer OR vaccine OR NHS)"
+    weight: 2
+    pillar: med
+    must: [drug, medic, health, disease, cancer, diabetes, obesity, brain, heart, vaccin, therap, FDA, GLP-1, Alzheimer, antibiotic, virus, immun, clinical, patient]
+  - name: "WebMD"
+    type: gnews
+    query: "site:webmd.com"
+    weight: 1
+    pillar: med
+    must: [drug, medic, health, disease, cancer, diabetes, obesity, brain, heart, vaccin, therap, FDA, GLP-1, Alzheimer, antibiotic, virus, immun, clinical, patient]
+  - name: "Science News"
+    type: rss
+    url: "https://www.sciencenews.org/feed"
+    weight: 2
+    pillar: med
+    must: [drug, medic, health, disease, cancer, diabetes, obesity, brain, heart, vaccin, therap, FDA, GLP-1, Alzheimer, antibiotic, virus, immun, clinical, patient]
+  - name: "MedPage Today"
+    type: rss
+    url: "https://www.medpagetoday.com/rss/headlines.xml"
+    weight: 2
+    pillar: med
+  - name: "EurekAlert"
+    type: gnews
+    query: "site:eurekalert.org (drug OR trial OR cancer OR diabetes OR vaccine OR therapy)"
+    weight: 2
+    pillar: med
+    must: [drug, medic, health, disease, cancer, diabetes, obesity, brain, heart, vaccin, therap, FDA, GLP-1, Alzheimer, antibiotic, virus, immun, clinical, patient]
+  - name: "Phys.org Biology"
+    type: rss
+    url: "https://phys.org/rss-feed/biology-news/"
+    weight: 1
+    pillar: med
+    must: [drug, medic, health, disease, cancer, diabetes, obesity, brain, heart, vaccin, therap, FDA, GLP-1, Alzheimer, antibiotic, virus, immun, clinical, patient]
+  - name: "New Scientist"
+    type: gnews
+    query: "site:newscientist.com"
+    weight: 2
+    pillar: med
+    must: [drug, medic, health, disease, cancer, diabetes, obesity, brain, heart, vaccin, therap, FDA, GLP-1, Alzheimer, antibiotic, virus, immun, clinical, patient]
+  - name: "The Scientist"
+    type: rss
+    url: "https://www.the-scientist.com/atom/latest"
+    weight: 2
+    pillar: med
+  - name: "HealthDay"
+    type: gnews
+    query: "site:healthday.com"
+    weight: 1
+    pillar: med
+  - name: "Medscape"
+    type: rss
+    url: "https://www.medscape.com/cx/rssfeeds/2700.xml"
+    weight: 2
+    pillar: med
+  - name: "BioSpace"
+    type: rss
+    url: "https://www.biospace.com/all-news.rss"
+    weight: 2
+    pillar: drug
+  - name: "Fierce Biotech"
+    type: gnews
+    query: "site:fiercebiotech.com"
+    weight: 2
+    pillar: drug
+  - name: "Fierce Pharma"
+    type: gnews
+    query: "site:fiercepharma.com"
+    weight: 2
+    pillar: drug
+  - name: "Endpoints News"
+    type: gnews
+    query: "site:endpoints.news"
+    weight: 2
+    pillar: drug
+  - name: "NEJM"
+    type: gnews
+    query: "site:nejm.org (trial OR drug OR treatment)"
+    weight: 2
+    pillar: med
+    group: journal
+    must: [drug, medic, health, disease, cancer, diabetes, obesity, brain, heart, vaccin, therap, FDA, GLP-1, Alzheimer, antibiotic, virus, immun, clinical, patient]
+  - name: "The Lancet"
+    type: gnews
+    query: "site:thelancet.com (trial OR drug OR treatment)"
+    weight: 2
+    pillar: med
+    group: journal
+    must: [drug, medic, health, disease, cancer, diabetes, obesity, brain, heart, vaccin, therap, FDA, GLP-1, Alzheimer, antibiotic, virus, immun, clinical, patient]
+  - name: "JAMA Network"
+    type: gnews
+    query: "site:jamanetwork.com (FDA OR drug OR news)"
+    weight: 2
+    pillar: med
+    group: journal
+    must: [drug, medic, health, disease, cancer, diabetes, obesity, brain, heart, vaccin, therap, FDA, GLP-1, Alzheimer, antibiotic, virus, immun, clinical, patient]
+  - name: "The BMJ"
+    type: gnews
+    query: "site:bmj.com news"
+    weight: 2
+    pillar: med
+    group: journal
+    must: [drug, medic, health, disease, cancer, diabetes, obesity, brain, heart, vaccin, therap, FDA, GLP-1, Alzheimer, antibiotic, virus, immun, clinical, patient]
+  - name: "Nature"
+    type: gnews
+    query: "site:nature.com/articles news"
+    weight: 2
+    pillar: med
+    group: journal
+    must: [drug, medic, health, disease, cancer, diabetes, obesity, brain, heart, vaccin, therap, FDA, GLP-1, Alzheimer, antibiotic, virus, immun, clinical, patient]
+  - name: "Science"
+    type: rss
+    url: "https://www.science.org/rss/news_current.xml"
+    weight: 2
+    pillar: med
+    group: journal
+    must: [drug, medic, health, disease, cancer, diabetes, obesity, brain, heart, vaccin, therap, FDA, GLP-1, Alzheimer, antibiotic, virus, immun, clinical, patient]
+  - name: "Cell"
+    type: rss
+    url: "https://www.cell.com/cell/inpress.rss"
+    weight: 1
+    pillar: med
+    group: journal
+    must: [drug, medic, health, disease, cancer, diabetes, obesity, brain, heart, vaccin, therap, FDA, GLP-1, Alzheimer, antibiotic, virus, immun, clinical, patient]
+  - name: "PLOS Medicine"
+    type: rss
+    url: "https://journals.plos.org/plosmedicine/feed/atom"
+    weight: 1
+    pillar: med
+    group: journal
+  - name: "PNAS"
+    type: gnews
+    query: "site:pnas.org"
+    weight: 1
+    pillar: med
+    group: journal
+    must: [drug, medic, health, disease, cancer, diabetes, obesity, brain, heart, vaccin, therap, FDA, GLP-1, Alzheimer, antibiotic, virus, immun, clinical, patient]
+  - name: "JCI"
+    type: rss
+    url: "https://www.jci.org/rss/press_releases"
+    weight: 1
+    pillar: med
+    group: journal
+  - name: "NIH News"
+    type: gnews
+    query: "site:nih.gov/news-events"
+    weight: 3
+    pillar: med
+  - name: "National Cancer Institute"
+    type: gnews
+    query: "site:cancer.gov/news-events"
+    weight: 3
+    pillar: med
+
   # --- کانال‌های عمومی تلگرام (فقط برای رصد موضوع، نه کپی متن) ---
   - name: ویرا
     type: tg
@@ -171,6 +400,11 @@ keywords:
     - تهران
   drop:    # خبرهای حاوی این کلمه‌ها حذف می‌شوند
     - webinar
+    - podcast
+    - department of error
+    - correspondence
+    - reviews & ratings
+    - fellowship
     - sponsored
     - stock price
     - رپرتاژ
